@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aadi's Typing Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            color: #fff;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeOut 1.5s ease-in-out 3s forwards;
+        }
+        
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; visibility: hidden; }
+        }
+        
+        .welcome-title {
+            font-size: 4rem;
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.5rem;
+            color: #a0a0e0;
+            text-align: center;
+            animation: typing 3s steps(30, end), blink 1s infinite;
+            border-right: 2px solid white;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 360px; }
+        }
+        
+        @keyframes blink {
+            from, to { border-color: transparent; }
+            50% { border-color: white; }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(15, 12, 41, 0.8);
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(106, 17, 203, 0.5);
+            overflow: hidden;
+            border: 2px solid #6a11cb;
+            animation: glow 3s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from { box-shadow: 0 0 20px rgba(106, 17, 203, 0.5); }
+            to { box-shadow: 0 0 40px rgba(106, 17, 203, 0.8), 0 0 60px rgba(37, 117, 252, 0.6); }
+        }
+        
+        header {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-bottom: 3px solid #ff0080;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: linear-gradient(45deg, #6a11cb, #2575fc, #ff0080, #6a11cb);
+            z-index: -1;
+            filter: blur(20px);
+            opacity: 0.7;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+            animation: textGlow 2s infinite alternate;
+        }
+        
+        @keyframes textGlow {
+            from { text-shadow: 0 0 10px rgba(255, 255, 255, 0.7); }
+            to { text-shadow: 0 0 20px rgba(255, 255, 255, 0.9), 0 0 30px rgba(106, 17, 203, 0.8); }
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(37, 117, 252, 0.1);
+            padding: 20px;
+            border-bottom: 1px solid rgba(106, 17, 203, 0.5);
+        }
+        
+        .stat-box {
+            text-align: center;
+            flex: 1;
+            padding: 15px;
+            border-right: 1px solid rgba(106, 17, 203, 0.3);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-box:hover {
+            transform: translateY(-5px);
+            background: rgba(106, 17, 203, 0.2);
+        }
+        
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .stat-box:hover::before {
+            left: 100%;
+        }
+        
+        .stat-box:last-child {
+            border-right: none;
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #ff0080;
+            text-shadow: 0 0 10px rgba(255, 0, 128, 0.5);
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            color: #a0a0e0;
+            margin-top: 5px;
+        }
+        
+        .content-area {
+            display: flex;
+            min-height: 500px;
+        }
+        
+        .history-sidebar {
+            width: 280px;
+            background: rgba(37, 117, 252, 0.1);
+            padding: 20px;
+            border-right: 1px solid rgba(106, 17, 203, 0.5);
+            overflow-y: auto;
+            max-height: 600px;
+        }
+        
+        .history-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #ff0080;
+            border-bottom: 2px solid #ff0080;
+            padding-bottom: 8px;
+            text-shadow: 0 0 5px rgba(255, 0, 128, 0.5);
+        }
+        
+        .history-list {
+            list-style-type: none;
+        }
+        
+        .history-item {
+            padding: 15px;
+            background: rgba(106, 17, 203, 0.2);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(106, 17, 203, 0.5);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .history-item:hover {
+            transform: translateX(5px);
+            background: rgba(106, 17, 203, 0.3);
+        }
+        
+        .history-date {
+            font-weight: bold;
+            color: #00ff88;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+        
+        .history-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+        }
+        
+        .history-wpm {
+            color: #ff8c00;
+        }
+        
+        .history-accuracy {
+            color: #4ECDC4;
+        }
+        
+        .history-errors {
+            color: #ff0080;
+        }
+        
+        .clear-history-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: linear-gradient(to right, #ff0080, #ff8c00);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .clear-history-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 15px rgba(255, 0, 128, 0.5);
+        }
+        
+        .text-container {
+            flex: 3;
+            padding: 30px;
+            background: rgba(15, 12, 41, 0.6);
+            border-right: 1px solid rgba(106, 17, 203, 0.5);
+        }
+        
+        .text-to-type {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            color: #e0e0ff;
+            margin-bottom: 30px;
+            min-height: 200px;
+            padding: 25px;
+            background: rgba(37, 117, 252, 0.1);
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(106, 17, 203, 0.3);
+            border: 1px solid rgba(106, 17, 203, 0.5);
+            transition: all 0.3s;
+        }
+        
+        .text-to-type:hover {
+            box-shadow: 0 0 30px rgba(106, 17, 203, 0.5);
+        }
+        
+        .current-word {
+            background: linear-gradient(to right, #ff0080, #ff8c00);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 6px;
+            animation: pulse 1.5s infinite;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 5px rgba(255, 0, 128, 0.7); }
+            50% { box-shadow: 0 0 20px rgba(255, 0, 128, 0.9); }
+            100% { box-shadow: 0 0 5px rgba(255, 0, 128, 0.7); }
+        }
+        
+        .correct {
+            color: #00ff88;
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+        
+        .incorrect {
+            color: #ff0080;
+            text-shadow: 0 0 5px rgba(255, 0, 128, 0.5);
+        }
+        
+        .input-container {
+            margin-top: 30px;
+            position: relative;
+        }
+        
+        #typing-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.3rem;
+            background: rgba(15, 12, 41, 0.8);
+            border: 2px solid #6a11cb;
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s;
+            color: white;
+            box-shadow: 0 0 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        #typing-input:focus {
+            border-color: #ff0080;
+            box-shadow: 0 0 20px rgba(255, 0, 128, 0.5);
+        }
+        
+        #typing-input::placeholder {
+            color: #a0a0e0;
+        }
+        
+        .sidebar {
+            flex: 1;
+            padding: 30px;
+            background: rgba(37, 117, 252, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .controls {
+            margin-bottom: 30px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(106, 17, 203, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(106, 17, 203, 0.7);
+            background: linear-gradient(to right, #2575fc, #6a11cb);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button:disabled {
+            background: #444;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        .level-selector {
+            margin-bottom: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .level-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #ff0080;
+            border-bottom: 2px solid #ff0080;
+            padding-bottom: 8px;
+            text-shadow: 0 0 5px rgba(255, 0, 128, 0.5);
+        }
+        
+        .level-option {
+            padding: 12px;
+            background: rgba(106, 17, 203, 0.2);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(106, 17, 203, 0.5);
+        }
+        
+        .level-option:hover {
+            background: rgba(106, 17, 203, 0.4);
+            transform: translateX(5px);
+        }
+        
+        .level-option.active {
+            background: linear-gradient(to right, #ff0080, #ff8c00);
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 0, 128, 0.5);
+        }
+        
+        .level-option.locked {
+            background: rgba(68, 68, 68, 0.5);
+            color: #888;
+            cursor: not-allowed;
+            border: 1px solid #444;
+        }
+        
+        .lock-icon {
+            font-size: 1.2rem;
+        }
+        
+        .weakness-analysis {
+            margin-top: 30px;
+            flex-grow: 1;
+        }
+        
+        .weakness-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #ff0080;
+            border-bottom: 2px solid #ff0080;
+            padding-bottom: 8px;
+            text-shadow: 0 0 5px rgba(255, 0, 128, 0.5);
+        }
+        
+        .weakness-list {
+            list-style-type: none;
+        }
+        
+        .weakness-item {
+            padding: 10px;
+            background: rgba(37, 117, 252, 0.2);
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 4px solid #ff0080;
+            transition: all 0.3s;
+        }
+        
+        .weakness-item:hover {
+            transform: translateX(5px);
+            background: rgba(37, 117, 252, 0.3);
+        }
+        
+        .keyboard-container {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(15, 12, 41, 0.8);
+            border-radius: 12px;
+            border: 1px solid #6a11cb;
+            box-shadow: 0 0 15px rgba(106, 17, 203, 0.3);
+        }
+        
+        .keyboard-title {
+            color: #ff0080;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+            text-shadow: 0 0 5px rgba(255, 0, 128, 0.5);
+        }
+        
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .key {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(to bottom, #302b63, #24243e);
+            color: #e0e0ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.1s;
+            box-shadow: 0 3px 0 #1a1a2e;
+            border: 1px solid #6a11cb;
+        }
+        
+        .key.space {
+            width: 250px;
+        }
+        
+        .key.active {
+            background: linear-gradient(to bottom, #ff0080, #ff8c00);
+            transform: translateY(3px);
+            box-shadow: 0 0 0 #1a1a2e;
+            color: white;
+        }
+        
+        .results {
+            background: rgba(15, 12, 41, 0.9);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(106, 17, 203, 0.5);
+            text-align: center;
+            display: none;
+            margin-top: 30px;
+            border: 2px solid #6a11cb;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .results h2 {
+            margin-bottom: 30px;
+            color: #ff0080;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px rgba(255, 0, 128, 0.5);
+        }
+        
+        .character-animation {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        
+        .aadi-character {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(to right, #FFD166, #FF9E6D);
+            border-radius: 50%;
+            position: relative;
+            animation: bounceIn 1s ease-out, float 3s ease-in-out infinite;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            60% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .aadi-face {
+            position: absolute;
+            width: 120px;
+            height: 80px;
+            top: 50px;
+            left: 40px;
+        }
+        
+        .aadi-eye {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #2c3e50;
+            border-radius: 50%;
+        }
+        
+        .aadi-eye.left {
+            left: 25px;
+        }
+        
+        .aadi-eye.right {
+            right: 25px;
+        }
+        
+        .aadi-mouth {
+            position: absolute;
+            width: 60px;
+            height: 20px;
+            background: #EF476F;
+            border-radius: 0 0 30px 30px;
+            bottom: 10px;
+            left: 30px;
+        }
+        
+        .aadi-thumb {
+            position: absolute;
+            width: 40px;
+            height: 60px;
+            background: #FF9E6D;
+            border-radius: 20px;
+            bottom: -20px;
+            right: 30px;
+            transform: rotate(30deg);
+            animation: thumbsUp 1s ease-out 1s both;
+        }
+        
+        @keyframes thumbsUp {
+            from { transform: rotate(30deg) scale(0); }
+            to { transform: rotate(30deg) scale(1); }
+        }
+        
+        .aadi-name {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 1.5rem;
+            color: #ff0080;
+            text-shadow: 0 0 10px rgba(255, 0, 128, 0.5);
+            font-weight: bold;
+        }
+        
+        .appreciation {
+            font-size: 1.8rem;
+            color: #ff0080;
+            margin: 20px 0;
+            animation: colorChange 2s infinite;
+        }
+        
+        @keyframes colorChange {
+            0% { color: #ff0080; }
+            50% { color: #4ECDC4; }
+            100% { color: #ff0080; }
+        }
+        
+        .results-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 40px;
+        }
+        
+        .result-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(37, 117, 252, 0.2);
+            transition: all 0.3s;
+            border: 1px solid rgba(106, 17, 203, 0.5);
+        }
+        
+        .result-box:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(106, 17, 203, 0.4);
+        }
+        
+        .result-value {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+        
+        .result-label {
+            font-size: 1.1rem;
+            color: #a0a0e0;
+        }
+        
+        .level-up-message {
+            background: linear-gradient(to right, rgba(106, 17, 203, 0.3), rgba(37, 117, 252, 0.3));
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #ff0080;
+            display: none;
+            animation: pulse 2s infinite;
+        }
+        
+        .level-up-message h3 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+        
+        .detailed-results {
+            text-align: left;
+            margin-top: 30px;
+            background: rgba(37, 117, 252, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(106, 17, 203, 0.5);
+        }
+        
+        .detailed-results h3 {
+            margin-bottom: 20px;
+            color: #ff0080;
+            text-shadow: 0 0 5px rgba(255, 0, 128, 0.5);
+        }
+        
+        .error-breakdown {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .error-item {
+            padding: 8px 15px;
+            background: linear-gradient(to right, #ff0080, #ff8c00);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            box-shadow: 0 0 10px rgba(255, 0, 128, 0.5);
+        }
+        
+        .typing-indicator {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            background: #ff0080;
+            border-radius: 50%;
+            margin: 0 5px;
+            animation: bounce 1.5s infinite;
+            box-shadow: 0 0 10px rgba(255, 0, 128, 0.7);
+        }
+        
+        .dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        @media (max-width: 1024px) {
+            .content-area {
+                flex-direction: column;
+            }
+            
+            .history-sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid rgba(106, 17, 203, 0.5);
+                max-height: 300px;
+            }
+            
+            .text-container {
+                border-right: none;
+                border-bottom: 1px solid rgba(106, 17, 203, 0.5);
+            }
+            
+            .stats-container, .results-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stat-box, .result-box {
+                margin-bottom: 15px;
+                border-right: none;
+                border-bottom: 1px solid rgba(106, 17, 203, 0.3);
+                padding-bottom: 20px;
+            }
+            
+            .stat-box:last-child, .result-box:last-child {
+                border-bottom: none;
+            }
+            
+            .keyboard-container {
+                display: none;
+            }
+        }
+        
+        .instructions {
+            background: rgba(37, 117, 252, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #ff0080;
+        }
+        
+        .instructions h3 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+        
+        .instructions ul {
+            padding-left: 20px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+            color: #e0e0ff;
+        }
+        
+        body.fullscreen {
+            padding: 0;
+        }
+        
+        body.fullscreen .container {
+            max-width: 100%;
+            height: 100vh;
+            border-radius: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        body.fullscreen .content-area {
+            flex-grow: 1;
+        }
+        
+        body.fullscreen .text-container {
+            flex: 2;
+        }
+        
+        body.fullscreen .sidebar {
+            flex: 1;
+        }
+        
+        .progress-ring {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+        }
+        
+        .progress-ring-circle {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+        
+        .progress-ring-bg {
+            fill: none;
+            stroke: rgba(106, 17, 203, 0.3);
+            stroke-width: 8;
+        }
+        
+        .progress-ring-fill {
+            fill: none;
+            stroke: #ff0080;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.5s;
+            filter: drop-shadow(0 0 5px rgba(255, 0, 128, 0.7));
+        }
+        
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #00ff88;
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Animation -->
+    <div class="welcome-screen">
+        <div class="welcome-title">Welcome to Aadi's Typing Adventure!</div>
+        <div class="welcome-subtitle">Get ready to improve your typing skills...</div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Aadi's Typing Adventure</h1>
+            <p class="subtitle">Level up your typing skills with our progressive challenge system</p>
+        </header>
+        
+        <div class="instructions">
+            <h3>How It Works</h3>
+            <ul>
+                <li>Start typing to begin the test - the timer will automatically start</li>
+                <li>Stop typing to pause the timer - resume typing to continue</li>
+                <li>Complete Level 1 with 40 WPM and 95% accuracy to unlock Level 2</li>
+                <li>Focus on accuracy and speed to progress through all levels</li>
+            </ul>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-value" id="wpm">0</div>
+                <div class="stat-label">Words Per Minute</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="accuracy">100%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="timer">60</div>
+                <div class="stat-label">Seconds Remaining</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value" id="errors">0</div>
+                <div class="stat-label">Errors</div>
+            </div>
+        </div>
+        
+        <div class="content-area">
+            <div class="history-sidebar">
+                <div class="history-title">Typing History</div>
+                <ul class="history-list" id="history-list">
+                    <li class="history-item">
+                        <div class="history-date">No history yet</div>
+                        <div class="history-stats">
+                            <span class="history-wpm">Complete a test to see your history</span>
+                        </div>
+                    </li>
+                </ul>
+                <button class="clear-history-btn" id="clear-history-btn">Clear History</button>
+            </div>
+            
+            <div class="text-container">
+                <div class="typing-indicator">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+                
+                <div id="text-to-type" class="text-to-type">
+                    <!-- Text to type will be inserted here -->
+                </div>
+                
+                <div class="input-container">
+                    <input type="text" id="typing-input" placeholder="Start typing to begin the test..." autocomplete="off">
+                </div>
+                
+                <div class="keyboard-container">
+                    <div class="keyboard-title">Virtual Keyboard</div>
+                    <div class="keyboard" id="keyboard">
+                        <!-- Keyboard will be generated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="controls">
+                    <button id="reset-btn">Reset Test</button>
+                    <button id="new-text-btn">New Text</button>
+                </div>
+                
+                <div class="level-selector">
+                    <div class="level-title">Level Progression</div>
+                    <div class="level-option active" data-level="1">Level 1: Basic Documents</div>
+                    <div class="level-option locked" data-level="2">Level 2: Parliamentary Text <span class="lock-icon">🔒</span></div>
+                    <div class="level-option locked" data-level="3">Level 3: Court Proceedings <span class="lock-icon">🔒</span></div>
+                    <div class="level-option locked" data-level="4">Level 4: Legislative Drafts <span class="lock-icon">🔒</span></div>
+                    <div class="level-option locked" data-level="5">Level 5: Diplomatic Notes <span class="lock-icon">🔒</span></div>
+                    <div class="level-option locked" data-level="6">Level 6: Advanced Government <span class="lock-icon">🔒</span></div>
+                    <div class="level-option locked" data-level="7">Level 7: Legal Documents <span class="lock-icon">🔒</span></div>
+                    <div class="level-option locked" data-level="8">Level 8: Policy Analysis <span class="lock-icon">🔒</span></div>
+                    <div class="level-option locked" data-level="9">Level 9: International Affairs <span class="lock-icon">🔒</span></div>
+                    <div class="level-option locked" data-level="10">Level 10: Master Level <span class="lock-icon">🔒</span></div>
+                </div>
+                
+                <div class="weakness-analysis">
+                    <div class="weakness-title">Performance Analysis</div>
+                    <ul class="weakness-list" id="weakness-list">
+                        <li class="weakness-item">Complete the test to see your analysis</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="level-up-message" id="level-up-message">
+            <h3>Level Complete!</h3>
+            <p id="level-message-text">Congratulations! You've unlocked the next level.</p>
+        </div>
+        
+        <div class="results" id="results">
+            <h2>Test Results</h2>
+            
+            <div class="character-animation">
+                <div class="aadi-character">
+                    <div class="aadi-face">
+                        <div class="aadi-eye left"></div>
+                        <div class="aadi-eye right"></div>
+                        <div class="aadi-mouth"></div>
+                    </div>
+                    <div class="aadi-thumb"></div>
+                    <div class="aadi-name">Aadi</div>
+                </div>
+            </div>
+            
+            <div class="appreciation" id="appreciation-message">Great Job!</div>
+            
+            <div class="progress-ring">
+                <svg class="progress-ring-circle" width="120" height="120">
+                    <circle class="progress-ring-bg" cx="60" cy="60" r="52"></circle>
+                    <circle class="progress-ring-fill" cx="60" cy="60" r="52" stroke-dasharray="326.56" stroke-dashoffset="326.56"></circle>
+                </svg>
+                <div class="progress-text" id="progress-text">0%</div>
+            </div>
+            
+            <div class="results-stats">
+                <div class="result-box">
+                    <div class="result-value" id="final-wpm">0</div>
+                    <div class="result-label">Words Per Minute</div>
+                </div>
+                <div class="result-box">
+                    <div class="result-value" id="final-accuracy">100%</div>
+                    <div class="result-label">Accuracy</div>
+                </div>
+                <div class="result-box">
+                    <div class="result-value" id="total-words">0</div>
+                    <div class="result-label">Total Words</div>
+                </div>
+                <div class="result-box">
+                    <div class="result-value" id="total-errors">0</div>
+                    <div class="result-label">Total Errors</div>
+                </div>
+            </div>
+            
+            <div class="detailed-results">
+                <h3>Detailed Analysis</h3>
+                <p><strong>Common Error Patterns:</strong></p>
+                <div class="error-breakdown" id="error-breakdown">
+                    <!-- Error breakdown will be inserted here -->
+                </div>
+            </div>
+            
+            <button id="try-again-btn" style="width: auto; margin-top: 20px; padding: 15px 30px;">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Level-based paragraphs for typing test - 10 levels total
+        const levelParagraphs = {
+            1: [
+                "The quick brown fox jumps over the lazy dog near the river bank. This simple sentence contains all letters of the English alphabet. Typing practice helps improve your speed and accuracy over time. Regular practice will make you a typing master in no time at all. Keep practicing every day to see amazing results.",
+                "Learning to type quickly and accurately is an important skill in today's digital world. Whether you are writing emails, creating documents, or chatting with friends, good typing skills will save you time and make you more productive. Practice makes perfect, so don't give up if you make mistakes at first.",
+                "The sun was setting behind the mountains, painting the sky in beautiful shades of orange and pink. Birds were returning to their nests as the cool evening breeze began to blow. It was a perfect end to a wonderful day spent exploring nature's beauty and enjoying simple pleasures with good friends by your side.",
+                "Pizza is one of the most popular foods in the world. It originated in Italy but is now enjoyed everywhere. The combination of crispy crust, tangy tomato sauce, and melted cheese is simply irresistible. You can add various toppings like pepperoni, mushrooms, or peppers to create your perfect pizza masterpiece.",
+                "Dogs are amazing animals that have been human companions for thousands of years. They are loyal, friendly, and can understand our emotions. Having a dog as a pet can bring so much joy and happiness to your life. They love going for walks, playing fetch, and cuddling with their favorite humans."
+            ],
+            2: [
+                "Parliamentary procedure requires formal recognition by the chair before members may speak. Motions must be seconded and debated according to established rules of order. The speaker maintains decorum during legislative sessions and ensures proper protocol.",
+                "Committee hearings allow for detailed examination of proposed legislation before floor votes. Witness testimony provides valuable information to inform policy decisions. Amendments to bills must be germane to the original subject matter.",
+                "The legislative calendar schedules debates and votes on important government business. Quorum requirements ensure sufficient member participation for official actions. Voting records document how representatives position on various issues.",
+                "Bicameral legislatures require coordination between different chambers of government. Conference committees reconcile differences between house and senate versions of bills. Royal assent transforms passed legislation into enforceable law.",
+                "Parliamentary privilege protects members from legal action for statements made during proceedings. The opposition shadow cabinet provides alternative policy perspectives. Ministerial questions allow for government accountability to the legislature."
+            ],
+            3: [
+                "The court recognizes the prosecution's exhibit A for identification purposes. Objection! The defense counsel argues the question calls for speculation beyond witness knowledge. The judge sustains the objection and instructs the jury to disregard the statement.",
+                "Your Honor, we move for dismissal based on insufficient evidence presented by the plaintiff. The court reporter transcribes every word spoken during trial proceedings. Cross-examination aims to test witness credibility and uncover potential biases.",
+                "The bailiff swears in witnesses who promise to tell the truth during testimony. Judicial instructions guide jurors on applicable laws and standards of proof. Deliberations occur in private until the jury reaches a unanimous verdict.",
+                "Appellate courts review trial records for procedural errors and legal misapplications. The clerk of court maintains official case files and scheduling documents. Subpoena power compels witness attendance and document production.",
+                "Opening statements outline each party's theory of the case to the jury. Expert witnesses provide specialized knowledge to assist fact-finders. Closing arguments summarize evidence and persuade jurors toward favorable outcomes."
+            ],
+            4: [
+                "Whereas the legislature finds that public safety requires updated regulatory frameworks, and whereas technological advancements necessitate contemporary standards, therefore be it enacted by the senate and house of representatives in general court assembled.",
+                "Section 1. Definitions. For purposes of this chapter, the following terms shall have the following meanings unless context clearly indicates otherwise. Administrative agency refers to any department, board, commission or officer of the state government.",
+                "Notwithstanding any general or special law to the contrary, no municipal authority shall promulgate regulations that conflict with statewide standards. Provided however, that home rule petitions may authorize local exceptions under specific circumstances.",
+                "The provisions of this act are severable. If any section, subsection, clause or phrase is declared invalid, such decision shall not affect the validity of remaining portions. The effective date shall be ninety days following passage.",
+                "All acts or parts of acts inconsistent with this legislation are hereby repealed. Statutory references in other chapters shall be construed to include equivalent provisions herein. The state treasurer shall allocate necessary implementation funding."
+            ],
+            5: [
+                "The ambassador presents compliments to the foreign ministry and has the honor to refer to recent diplomatic correspondence regarding bilateral trade agreements. The embassy seeks clarification on certain implementation timelines and customs procedures.",
+                "Pursuant to international treaty obligations, participating states must submit annual compliance reports by the first of March. The secretariat will review documentation and may request additional information through proper diplomatic channels.",
+                "His Excellency the Secretary General welcomes delegates to this emergency session of the security council. The floor is open for statements regarding the maintenance of international peace and security. Interpreters will provide simultaneous translation.",
+                "The consular officer certifies that the document presentation meets authentication requirements under the Hague Convention. Apostille certification confirms the authority of the signing official for international document recognition purposes.",
+                "Diplomatic immunity protects envoys from legal process to ensure independent functioning of foreign missions. Note verbale communications convey formal positions between governments through diplomatic pouches. Protocolar order determines precedence at state functions."
+            ],
+            6: [
+                "The federal government's fiscal policy aims to stabilize the economy through strategic taxation and public expenditure. Quantitative easing measures implemented by the central bank have resulted in unprecedented monetary expansion. Congressional oversight committees continue to scrutinize executive branch appropriations.",
+                "International diplomatic protocols require meticulous adherence to established procedures during multilateral negotiations. Ambassadorial credentials must be verified through proper channels before undertaking consular responsibilities. Bilateral trade agreements necessitate comprehensive impact assessments prior to ratification.",
+                "Environmental protection agencies monitor industrial compliance with emissions standards pursuant to the Clean Air Act. Regulatory frameworks establish permissible contamination levels for groundwater resources. Municipal wastewater treatment facilities must obtain discharge permits demonstrating adherence to federal guidelines.",
+                "Public health administration coordinates pandemic response through the Strategic National Stockpile system. Epidemiological surveillance networks track morbidity rates across demographic segments. Vaccination distribution logistics require cold chain maintenance protocols for biological integrity.",
+                "The legislative branch conducts constitutional oversight through the Government Accountability Office. Congressional subcommittees convene hearings to examine regulatory impact on small businesses. Statutory interpretation requires judicial review of legislative history and congressional intent."
+            ],
+            7: [
+                "The plaintiff alleges that the defendant breached the contractual agreement by failing to deliver the specified goods within the stipulated timeframe. The court must determine whether there was indeed a material breach that would justify termination of the contract and award of damages to the aggrieved party.",
+                "In accordance with the rules of civil procedure, discovery requests must be responded to within thirty days of service. Failure to provide adequate responses may result in sanctions including but not limited to monetary penalties or exclusion of evidence at trial.",
+                "The testator's last will and testament must be probated in the appropriate jurisdiction to ensure proper distribution of assets to the designated beneficiaries. The executor is responsible for managing the estate during the probate process and settling any outstanding debts.",
+                "The intellectual property rights holder filed an infringement lawsuit alleging unauthorized use of copyrighted material. The defendant claims fair use protection under the applicable statutory exceptions for educational purposes and limited distribution.",
+                "The class action certification requires demonstration of numerosity, commonality, typicality, and adequacy of representation. The court must determine whether the proposed class meets these prerequisites before allowing the case to proceed as a collective action."
+            ],
+            8: [
+                "Policy analysts evaluate the potential impacts of proposed legislation through rigorous cost-benefit analysis and stakeholder consultation. Their recommendations inform decision-makers about the likely consequences of various policy options and help identify unintended consequences.",
+                "The regulatory impact assessment examines the economic, social, and environmental implications of new regulations. This comprehensive evaluation ensures that regulatory measures achieve their intended objectives without imposing unnecessary burdens on businesses or citizens.",
+                "Evidence-based policymaking relies on systematic collection and analysis of relevant data to inform decisions. This approach helps ensure that policies are effective, efficient, and equitable while maximizing positive outcomes for the target population.",
+                "Stakeholder engagement processes facilitate dialogue between government agencies and affected parties during policy development. This collaborative approach helps identify potential concerns early and incorporates diverse perspectives into the final policy design.",
+                "Performance measurement frameworks establish key indicators to track policy implementation and outcomes. Regular monitoring and evaluation allow for timely adjustments to improve effectiveness and address emerging challenges during implementation."
+            ],
+            9: [
+                "The United Nations Security Council convened an emergency session to address the escalating humanitarian crisis in the conflict zone. Member states deliberated on appropriate measures to ensure safe passage for aid convoys and protection of civilian populations.",
+                "International trade agreements establish frameworks for reducing tariffs and eliminating non-tariff barriers to commerce. These multilateral arrangements promote economic cooperation while respecting each nation's regulatory sovereignty and development priorities.",
+                "Climate change negotiations require balancing environmental protection with economic development needs. The Paris Agreement represents a landmark commitment to limiting global temperature rise through nationally determined contributions from participating countries.",
+                "Diplomatic immunity conventions protect foreign officials from legal proceedings to facilitate international relations. These protections ensure that diplomats can perform their duties without fear of harassment or improper influence from host countries.",
+                "Cross-border cybersecurity initiatives aim to combat transnational digital threats through information sharing and coordinated response mechanisms. These collaborative efforts help protect critical infrastructure and prevent malicious activities in cyberspace."
+            ],
+            10: [
+                "The constitutional separation of powers establishes distinct roles for the executive, legislative, and judicial branches of government. This system of checks and balances prevents any single branch from accumulating excessive authority while ensuring coordinated governance.",
+                "Administrative law governs the activities of governmental agencies through established procedures and judicial review. These legal frameworks ensure that agency actions are consistent with legislative mandates and respect fundamental rights of affected parties.",
+                "The principle of judicial independence safeguards the courts from improper influence by other branches of government or external parties. This foundational concept ensures that judges can decide cases impartially based solely on legal merits and evidence.",
+                "Federalism divides governmental authority between national and regional entities to accommodate diverse needs within a unified system. This structural arrangement allows for localized governance while maintaining national cohesion and common standards.",
+                "The rule of law requires that all persons, institutions, and entities, public and private, including the state itself, are accountable to laws that are publicly promulgated, equally enforced, and independently adjudicated."
+            ]
+        };
+
+        // DOM elements
+        const textToTypeElement = document.getElementById('text-to-type');
+        const typingInput = document.getElementById('typing-input');
+        const resetBtn = document.getElementById('reset-btn');
+        const newTextBtn = document.getElementById('new-text-btn');
+        const tryAgainBtn = document.getElementById('try-again-btn');
+        const wpmElement = document.getElementById('wpm');
+        const accuracyElement = document.getElementById('accuracy');
+        const timerElement = document.getElementById('timer');
+        const errorsElement = document.getElementById('errors');
+        const resultsElement = document.getElementById('results');
+        const finalWpmElement = document.getElementById('final-wpm');
+        const finalAccuracyElement = document.getElementById('final-accuracy');
+        const totalWordsElement = document.getElementById('total-words');
+        const totalErrorsElement = document.getElementById('total-errors');
+        const errorBreakdownElement = document.getElementById('error-breakdown');
+        const weaknessListElement = document.getElementById('weakness-list');
+        const levelOptions = document.querySelectorAll('.level-option');
+        const keyboardElement = document.getElementById('keyboard');
+        const levelUpMessage = document.getElementById('level-up-message');
+        const levelMessageText = document.getElementById('level-message-text');
+        const progressRing = document.querySelector('.progress-ring-fill');
+        const progressText = document.getElementById('progress-text');
+        const appreciationMessage = document.getElementById('appreciation-message');
+        const historyListElement = document.getElementById('history-list');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+        // Test variables
+        let currentParagraph = '';
+        let currentWordIndex = 0;
+        let correctChars = 0;
+        let totalChars = 0;
+        let errorCount = 0;
+        let startTime;
+        let timerInterval;
+        let testDuration = 500; // seconds
+        let timeRemaining = testDuration;
+        let testActive = false;
+        let wordsTyped = 0;
+        let errorMap = new Map(); // Track specific errors
+        let lastWordStartTime = 0;
+        let currentLevel = 1;
+        let unlockedLevels = [1]; // Start with level 1 unlocked
+        let lastTypingTime = 0;
+        let typingTimer;
+        let isPaused = true;
+        let correctWords = 0; // Track only correctly typed words for WPM calculation
+        let typingHistory = []; // Store user's typing history
+
+        // Keyboard layout
+        const keyboardLayout = [
+            ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Backspace'],
+            ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+            ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+            ['z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', 'Space']
+        ];
+
+        // Initialize the app
+        function init() {
+            // Load typing history from localStorage
+            loadTypingHistory();
+            
+            // Select first paragraph by default
+            currentParagraph = getRandomParagraph(1);
+            displayText();
+
+            // Set up level selection
+            levelOptions.forEach(option => {
+                option.addEventListener('click', () => selectLevel(option));
+            });
+
+            // Event listeners
+            resetBtn.addEventListener('click', resetTest);
+            newTextBtn.addEventListener('click', selectNewText);
+            tryAgainBtn.addEventListener('click', tryAgain);
+            typingInput.addEventListener('input', handleTyping);
+            typingInput.addEventListener('keydown', handleKeyDown);
+            typingInput.addEventListener('focus', handleFocus);
+            document.addEventListener('keydown', handlePhysicalKeyDown);
+            document.addEventListener('keyup', handlePhysicalKeyUp);
+            clearHistoryBtn.addEventListener('click', clearHistory);
+
+            // Create virtual keyboard
+            createKeyboard();
+            
+            // Update level display
+            updateLevelDisplay();
+            
+            // Initialize progress ring
+            updateProgressRing(0);
+        }
+
+        // Load typing history from localStorage
+        function loadTypingHistory() {
+            const savedHistory = localStorage.getItem('typingHistory');
+            if (savedHistory) {
+                typingHistory = JSON.parse(savedHistory);
+                updateHistoryDisplay();
+            }
+        }
+
+        // Save typing history to localStorage
+        function saveTypingHistory() {
+            localStorage.setItem('typingHistory', JSON.stringify(typingHistory));
+        }
+
+        // Update the history display
+        function updateHistoryDisplay() {
+            historyListElement.innerHTML = '';
+            
+            if (typingHistory.length === 0) {
+                historyListElement.innerHTML = `
+                    <li class="history-item">
+                        <div class="history-date">No history yet</div>
+                        <div class="history-stats">
+                            <span class="history-wpm">Complete a test to see your history</span>
+                        </div>
+                    </li>
+                `;
+                return;
+            }
+            
+            // Sort history by date (newest first)
+            typingHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Display up to 10 most recent entries
+            typingHistory.slice(0, 10).forEach(entry => {
+                const historyItem = document.createElement('li');
+                historyItem.className = 'history-item';
+                
+                const date = new Date(entry.date);
+                const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                
+                historyItem.innerHTML = `
+                    <div class="history-date">${formattedDate}</div>
+                    <div class="history-stats">
+                        <span class="history-wpm">${entry.wpm} WPM</span>
+                        <span class="history-accuracy">${entry.accuracy}%</span>
+                        <span class="history-errors">${entry.errors} errors</span>
+                    </div>
+                `;
+                
+                historyListElement.appendChild(historyItem);
+            });
+        }
+
+        // Add a new entry to the typing history
+        function addToHistory(wpm, accuracy, errors) {
+            const newEntry = {
+                date: new Date().toISOString(),
+                wpm: wpm,
+                accuracy: accuracy,
+                errors: errors,
+                level: currentLevel
+            };
+            
+            typingHistory.unshift(newEntry);
+            
+            // Keep only the 50 most recent entries to prevent localStorage from getting too large
+            if (typingHistory.length > 50) {
+                typingHistory = typingHistory.slice(0, 50);
+            }
+            
+            saveTypingHistory();
+            updateHistoryDisplay();
+        }
+
+        // Clear all typing history
+        function clearHistory() {
+            if (confirm("Are you sure you want to clear all your typing history? This action cannot be undone.")) {
+                typingHistory = [];
+                saveTypingHistory();
+                updateHistoryDisplay();
+            }
+        }
+
+        // Get a random paragraph for the current level
+        function getRandomParagraph(level) {
+            const paragraphs = levelParagraphs[level];
+            return paragraphs[Math.floor(Math.random() * paragraphs.length)];
+        }
+
+        // Create virtual keyboard
+        function createKeyboard() {
+            keyboardLayout.forEach(row => {
+                const rowElement = document.createElement('div');
+                rowElement.className = 'keyboard-row';
+                
+                row.forEach(key => {
+                    const keyElement = document.createElement('div');
+                    keyElement.className = 'key';
+                    if (key === 'Space') {
+                        keyElement.classList.add('space');
+                        keyElement.textContent = 'Space';
+                    } else {
+                        keyElement.textContent = key;
+                    }
+                    keyElement.dataset.key = key;
+                    rowElement.appendChild(keyElement);
+                });
+                
+                keyboardElement.appendChild(rowElement);
+            });
+        }
+
+        // Handle physical keyboard key down
+        function handlePhysicalKeyDown(e) {
+            if (!testActive && e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt') {
+                startTest();
+            }
+            
+            const key = e.key;
+            const keyElement = document.querySelector(`.key[data-key="${key}"]`) || 
+                              document.querySelector(`.key[data-key="${key.toLowerCase()}"]`);
+            
+            if (keyElement) {
+                keyElement.classList.add('active');
+            }
+            
+            // Special case for space bar
+            if (key === ' ') {
+                const spaceKey = document.querySelector('.key.space');
+                if (spaceKey) spaceKey.classList.add('active');
+            }
+        }
+
+        // Handle physical keyboard key up
+        function handlePhysicalKeyUp(e) {
+            const key = e.key;
+            const keyElement = document.querySelector(`.key[data-key="${key}"]`) || 
+                              document.querySelector(`.key[data-key="${key.toLowerCase()}"]`);
+            
+            if (keyElement) {
+                keyElement.classList.remove('active');
+            }
+            
+            // Special case for space bar
+            if (key === ' ') {
+                const spaceKey = document.querySelector('.key.space');
+                if (spaceKey) spaceKey.classList.remove('active');
+            }
+        }
+
+        // Handle input focus
+        function handleFocus() {
+            if (!testActive) {
+                typingInput.placeholder = "Start typing to begin the test...";
+            }
+        }
+
+        // Select a level for the test
+        function selectLevel(option) {
+            const level = parseInt(option.dataset.level);
+            
+            // Check if level is unlocked
+            if (!unlockedLevels.includes(level)) {
+                return;
+            }
+            
+            // Remove active class from all options
+            levelOptions.forEach(opt => {
+                opt.classList.remove('active');
+            });
+
+            // Add active class to selected option
+            option.classList.add('active');
+
+            // Set current level and paragraph
+            currentLevel = level;
+            currentParagraph = getRandomParagraph(level);
+            displayText();
+            resetTest();
+        }
+
+        // Update level display based on unlocked levels
+        function updateLevelDisplay() {
+            levelOptions.forEach(option => {
+                const level = parseInt(option.dataset.level);
+                if (unlockedLevels.includes(level)) {
+                    option.classList.remove('locked');
+                    const lockIcon = option.querySelector('.lock-icon');
+                    if (lockIcon) lockIcon.remove();
+                } else {
+                    option.classList.add('locked');
+                }
+            });
+        }
+
+        // Display the text to type with formatting
+        function displayText() {
+            const words = currentParagraph.split(' ');
+            const formattedWords = words.map((word, index) => {
+                if (index === currentWordIndex) {
+                    return `<span class="current-word">${word}</span>`;
+                } else if (index < currentWordIndex) {
+                    return `<span class="correct">${word}</span>`;
+                } else {
+                    return word;
+                }
+            });
+            textToTypeElement.innerHTML = formattedWords.join(' ');
+        }
+
+        // Start the test when user begins typing
+        function startTest() {
+            if (testActive) return;
+            
+            testActive = true;
+            isPaused = false;
+            startTime = new Date();
+            lastWordStartTime = startTime;
+            lastTypingTime = startTime;
+            timeRemaining = testDuration;
+            timerElement.textContent = timeRemaining;
+            
+            // Start timer
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            // Hide results and level up message
+            resultsElement.style.display = 'none';
+            levelUpMessage.style.display = 'none';
+            
+            // Update placeholder
+            typingInput.placeholder = "Keep typing...";
+        }
+
+        // Update the timer
+        function updateTimer() {
+            if (!isPaused) {
+                timeRemaining--;
+                timerElement.textContent = timeRemaining;
+                
+                // Update progress ring
+                const progress = ((testDuration - timeRemaining) / testDuration) * 100;
+                updateProgressRing(progress);
+                
+                if (timeRemaining <= 0) {
+                    endTest();
+                }
+            }
+        }
+
+        // Update progress ring
+        function updateProgressRing(percent) {
+            const circumference = 2 * Math.PI * 52;
+            const offset = circumference - (percent / 100) * circumference;
+            progressRing.style.strokeDashoffset = offset;
+            progressText.textContent = `${Math.round(percent)}%`;
+        }
+
+        // Handle keydown events
+        function handleKeyDown(e) {
+            if (!testActive && e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt') {
+                startTest();
+            }
+        }
+
+        // Handle typing input
+        function handleTyping() {
+            if (!testActive) {
+                startTest();
+            }
+            
+            // Reset typing timer
+            clearTimeout(typingTimer);
+            isPaused = false;
+            lastTypingTime = new Date();
+            
+            // Set timer to pause after 2 seconds of inactivity
+            typingTimer = setTimeout(() => {
+                isPaused = true;
+                typingInput.placeholder = "Paused. Continue typing...";
+            }, 2000);
+            
+            const typedValue = typingInput.value;
+            const words = currentParagraph.split(' ');
+            const currentWord = words[currentWordIndex];
+            
+            // Check if space was pressed (word completed)
+            if (typedValue.endsWith(' ')) {
+                // Check if word was typed correctly
+                const typedWord = typedValue.trim();
+                if (typedWord === currentWord) {
+                    correctChars += currentWord.length;
+                    correctWords++; // Only count correct words for WPM
+                } else {
+                    // Mark incorrect characters
+                    for (let i = 0; i < Math.min(typedWord.length, currentWord.length); i++) {
+                        if (typedWord[i] !== currentWord[i]) {
+                            if (!errorMap.has(currentWord[i])) {
+                                errorMap.set(currentWord[i], 0);
+                            }
+                            errorMap.set(currentWord[i], errorMap.get(currentWord[i]) + 1);
+                            errorCount++;
+                        }
+                    }
+                    // Add errors for missing characters
+                    if (typedWord.length < currentWord.length) {
+                        for (let i = typedWord.length; i < currentWord.length; i++) {
+                            if (!errorMap.has(currentWord[i])) {
+                                errorMap.set(currentWord[i], 0);
+                            }
+                            errorMap.set(currentWord[i], errorMap.get(currentWord[i]) + 1);
+                            errorCount++;
+                        }
+                    }
+                }
+                
+                totalChars += currentWord.length;
+                wordsTyped++;
+                
+                // Move to next word
+                currentWordIndex++;
+                typingInput.value = '';
+                lastWordStartTime = new Date();
+                
+                // Update display
+                displayText();
+                
+                // Calculate and update WPM and accuracy
+                updateStats();
+                
+                // Check if all words have been typed
+                if (currentWordIndex >= words.length) {
+                    endTest();
+                }
+            }
+        }
+
+        // Update WPM and accuracy statistics
+        function updateStats() {
+            if (!testActive) return;
+            
+            const elapsedTime = (new Date() - startTime) / 1000 / 60; // in minutes
+            // Use correctWords instead of wordsTyped for WPM calculation
+            const wpm = elapsedTime > 0 ? Math.round(correctWords / elapsedTime) : 0;
+            const accuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 100;
+            
+            wpmElement.textContent = wpm;
+            accuracyElement.textContent = `${accuracy}%`;
+            errorsElement.textContent = errorCount;
+        }
+
+        // End the test
+        function endTest() {
+            testActive = false;
+            isPaused = true;
+            clearInterval(timerInterval);
+            clearTimeout(typingTimer);
+            
+            // Calculate final stats
+            const elapsedTime = (testDuration - timeRemaining) / 200; // in minutes
+            // Use correctWords instead of wordsTyped for final WPM calculation
+            const wpm = elapsedTime > 0 ? Math.round(correctWords / elapsedTime) : 0;
+            const accuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 100;
+            
+            // Display final results
+            finalWpmElement.textContent = wpm;
+            finalAccuracyElement.textContent = `${accuracy}%`;
+            totalWordsElement.textContent = wordsTyped;
+            totalErrorsElement.textContent = errorCount;
+            
+            // Add to history
+            addToHistory(wpm, accuracy, errorCount);
+            
+            // Set appreciation message based on performance
+            setAppreciationMessage(wpm, accuracy);
+            
+            // Check if level requirements are met
+            checkLevelCompletion(wpm, accuracy);
+            
+            // Generate error breakdown
+            generateErrorBreakdown();
+            
+            // Generate weakness analysis
+            generateWeaknessAnalysis();
+            
+            resultsElement.style.display = 'block';
+            
+            // Update progress ring to 100%
+            updateProgressRing(100);
+        }
+
+        // Set appreciation message based on performance
+        function setAppreciationMessage(wpm, accuracy) {
+            let message = "";
+            
+            if (wpm >= 60 && accuracy >= 95) {
+                message = "Outstanding! You're a typing superstar! 🌟";
+            } else if (wpm >= 45 && accuracy >= 90) {
+                message = "Excellent work! Your typing skills are impressive! 🚀";
+            } else if (wpm >= 30 && accuracy >= 85) {
+                message = "Great job! You're becoming a typing pro! 👍";
+            } else if (wpm >= 20 && accuracy >= 80) {
+                message = "Good effort! Keep practicing to improve! 💪";
+            } else {
+                message = "Nice try! Everyone starts somewhere. Keep practicing! 🌈";
+            }
+            
+            appreciationMessage.textContent = message;
+        }
+
+        // Check if level requirements are met and unlock next level
+        function checkLevelCompletion(wpm, accuracy) {
+            if (wpm >= 40 && accuracy >= 95) {
+                const nextLevel = currentLevel + 1;
+                
+                // Check if next level exists and isn't already unlocked
+                if (levelParagraphs[nextLevel] && !unlockedLevels.includes(nextLevel)) {
+                    unlockedLevels.push(nextLevel);
+                    updateLevelDisplay();
+                    
+                    // Show level up message
+                    levelMessageText.textContent = `Congratulations! You've completed Level ${currentLevel} and unlocked Level ${nextLevel}!`;
+                    levelUpMessage.style.display = 'block';
+                }
+            }
+        }
+
+        // Generate error breakdown
+        function generateErrorBreakdown() {
+            errorBreakdownElement.innerHTML = '';
+            
+            if (errorMap.size === 0) {
+                errorBreakdownElement.innerHTML = '<p>No errors detected. Perfect typing! 🎉</p>';
+                return;
+            }
+            
+            // Sort errors by frequency
+            const sortedErrors = [...errorMap.entries()].sort((a, b) => b[1] - a[1]);
+            
+            // Display top 10 errors
+            sortedErrors.slice(0, 10).forEach(([char, count]) => {
+                const errorItem = document.createElement('div');
+                errorItem.className = 'error-item';
+                errorItem.textContent = `"${char}" (${count} times)`;
+                errorBreakdownElement.appendChild(errorItem);
+            });
+        }
+
+        // Generate weakness analysis
+        function generateWeaknessAnalysis() {
+            weaknessListElement.innerHTML = '';
+            
+            if (errorMap.size === 0) {
+                weaknessListElement.innerHTML = '<li class="weakness-item">Perfect accuracy! You have no significant weaknesses. Keep up the great work! 🏆</li>';
+                return;
+            }
+            
+            // Sort errors by frequency
+            const sortedErrors = [...errorMap.entries()].sort((a, b) => b[1] - a[1]);
+            
+            // Generate analysis based on error patterns
+            sortedErrors.slice(0, 3).forEach(([char, count]) => {
+                const weaknessItem = document.createElement('li');
+                weaknessItem.className = 'weakness-item';
+                
+                let analysis = '';
+                if (char === ' ') {
+                    analysis = `Spacing: Try to be more consistent with spaces between words`;
+                } else if (char.match(/[A-Z]/)) {
+                    analysis = `Capital letters: Practice typing uppercase '${char}' more`;
+                } else if (char.match(/[.,;:!?]/)) {
+                    analysis = `Punctuation: Focus on '${char}' punctuation marks`;
+                } else {
+                    analysis = `Letter '${char}': This letter needs a bit more practice`;
+                }
+                
+                weaknessItem.textContent = analysis;
+                weaknessListElement.appendChild(weaknessItem);
+            });
+            
+            // Add overall accuracy assessment
+            const accuracy = totalChars > 0 ? Math.round((correctChars / totalChars) * 100) : 100;
+            const assessmentItem = document.createElement('li');
+            assessmentItem.className = 'weakness-item';
+            
+            if (accuracy >= 95) {
+                assessmentItem.textContent = "Overall: Amazing accuracy! You're ready for more challenging texts.";
+            } else if (accuracy >= 90) {
+                assessmentItem.textContent = "Overall: Great accuracy! A little more practice will make you perfect.";
+            } else if (accuracy >= 80) {
+                assessmentItem.textContent = "Overall: Good accuracy! Focus on being consistent with your typing.";
+            } else {
+                assessmentItem.textContent = "Overall: Keep practicing! Try typing slower to improve accuracy first.";
+            }
+            
+            weaknessListElement.appendChild(assessmentItem);
+        }
+
+        // Reset the test
+        function resetTest() {
+            testActive = false;
+            isPaused = true;
+            clearInterval(timerInterval);
+            clearTimeout(typingTimer);
+            
+            currentWordIndex = 0;
+            correctChars = 0;
+            totalChars = 0;
+            errorCount = 0;
+            wordsTyped = 0;
+            correctWords = 0; // Reset correct words counter
+            timeRemaining = testDuration;
+            errorMap.clear();
+            
+            wpmElement.textContent = '0';
+            accuracyElement.textContent = '100%';
+            timerElement.textContent = timeRemaining;
+            errorsElement.textContent = '0';
+            
+            typingInput.value = '';
+            typingInput.placeholder = "Start typing to begin the test...";
+            
+            displayText();
+            resultsElement.style.display = 'none';
+            levelUpMessage.style.display = 'none';
+            
+            // Reset progress ring
+            updateProgressRing(0);
+            
+            // Reset weakness analysis
+            weaknessListElement.innerHTML = '<li class="weakness-item">Complete the test to see your analysis</li>';
+        }
+
+        // Select a new random paragraph for current level
+        function selectNewText() {
+            currentParagraph = getRandomParagraph(currentLevel);
+            displayText();
+            resetTest();
+        }
+
+        // Try again with same paragraph
+        function tryAgain() {
+            resetTest();
+            typingInput.focus();
+        }
+
+        // Initialize the app when the page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
